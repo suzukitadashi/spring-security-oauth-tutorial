@@ -2,6 +2,7 @@ package com.example.tutorial.client;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -21,8 +22,11 @@ public class SecurityConfig {
      */
     @Bean
     SecurityFilterChain chain(HttpSecurity http) throws Exception {
-        // プレースホルダ: 全許可。実装時は上記TODOの内容に置き換える
-        http.authorizeHttpRequests(a -> a.anyRequest().permitAll());
+        http.authorizeHttpRequests(a -> a
+                        .requestMatchers("/").permitAll()
+                        .anyRequest().authenticated())
+                    .oauth2Login(Customizer.withDefaults())
+                    .logout(l -> l.logoutSuccessUrl("/"));
         return http.build();
     }
 }

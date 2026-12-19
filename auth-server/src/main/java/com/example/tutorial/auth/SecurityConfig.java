@@ -7,7 +7,9 @@ import com.nimbusds.jose.proc.SecurityContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,6 +20,7 @@ import org.springframework.security.oauth2.server.authorization.token.JwtEncodin
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 
 import java.util.List;
 
@@ -41,10 +44,14 @@ public class SecurityConfig {
     @Bean
     @Order(1)
     SecurityFilterChain authorizationServerChain(HttpSecurity http) throws Exception {
-        // プレースホルダ: 認可サーバーのパスだけ全許可（2チェーン競合回避のため
-        // securityMatcher を付けている）。実装時は上記TODOの内容に置き換える
-        http.securityMatcher("/oauth2/**", "/.well-known/**", "/userinfo", "/connect/**")
-            .authorizeHttpRequests(a -> a.anyRequest().permitAll());
+        OAuth2AuthorizationServerConfigurer configurer = new OAuth2AuthorizationServerConfigurer();
+        http.securityMatcher(configurer.getEndpointsMatcher())
+            .with(configurer, c -> c
+                .oidc(Customizer.withDefaults())
+                // FAPI章: PAR (RFC 9126) を有効化
+                .pushedAuthorizationRequestEndpoint(Customizer.withDefaults()))
+            .authorizeHttpRequests(a -> a.anyRequest().authenticated())
+            .exceptionHandling(e -> e.authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")));
         return http.build();
     }
 
@@ -55,8 +62,8 @@ public class SecurityConfig {
     @Bean
     @Order(2)
     SecurityFilterChain defaultChain(HttpSecurity http) throws Exception {
-        // プレースホルダ: 全許可。実装時は上記TODOの内容に置き換える
-        http.authorizeHttpRequests(a -> a.anyRequest().permitAll());
+        http.authorizeHttpRequests(a -> a.anyRequest().authenticated())
+            .formLogin(Customizer.withDefaults());
         return http.build();
     }
 
