@@ -63,7 +63,7 @@ Spring Authorization Server は Spring Security 7 から本体に統合され、
 8. [よくある落とし穴とセキュリティチェックリスト](docs/08-pitfalls.md) — 作るもの: なし（既存の各 `SecurityConfig`／コントローラを点検する）
 9. [発展編: FAPI（Financial-grade API）](docs/09-fapi.md) — 作るもの: `auth.SecurityConfig` の PAR 有効化1行と PAR テスト（private_key_jwt / DPoP / mTLS は未実装）
 
-各章は「概念 → 作るもの（クラス一覧と手順） → 動かし方 → テスト → 確認問題」の順に進みます。
+各章は「概念 → 作るもの（クラス一覧と手順） → 動かし方 → テスト → 確認問題」の順に進みます。章ごとにどのテストが緑になるかは [進捗チェックリスト](docs/00-progress-checklist.md) を参照してください（第3章など、緑が増えない章もあります）。
 
 ## 各章で作るクラス一覧
 
