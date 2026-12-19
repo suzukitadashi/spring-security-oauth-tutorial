@@ -38,17 +38,37 @@ Spring Authorization Server は Spring Security 7 から本体に統合され、
 
 ## 章一覧
 
-1. [認証と認可の基礎、Spring Securityのフィルタチェーン](docs/01-basics.md)
-2. [フォームログインとセッション認証](docs/02-form-login.md)
-3. [OAuth 2.0の基礎（認可コードフロー、PKCE、スコープ）](docs/03-oauth2-basics.md)
-4. [OpenID Connect（IDトークン、UserInfo、Discovery）](docs/04-oidc.md)
-5. [Spring BootでOAuth2クライアント](docs/05-client.md)
-6. [リソースサーバーとJWT検証、スコープ／クレームによる認可](docs/06-resource-server.md)
-7. [認可サーバー（Spring Authorization Server）を自前で立てる](docs/07-authorization-server.md)
-8. [よくある落とし穴とセキュリティチェックリスト](docs/08-pitfalls.md)
-9. [発展編: FAPI（Financial-grade API）](docs/09-fapi.md)
+各章で「どのクラスを作る／読むか」を併記します。クラス全体の一覧は次節の表を参照してください。
 
-各章は「概念 → コード → 動かし方 → テスト → 確認問題」の順に進みます。
+1. [認証と認可の基礎、Spring Securityのフィルタチェーン](docs/01-basics.md) — 作るもの: なし（3モジュールの `SecurityConfig` を読む）
+2. [フォームログインとセッション認証](docs/02-form-login.md) — 作るもの: `auth.SecurityConfig` の `defaultChain` と `users` Bean
+3. [OAuth 2.0の基礎（認可コードフロー、PKCE、スコープ）](docs/03-oauth2-basics.md) — 作るもの: `auth.SecurityConfig` の `registeredClients` Bean（web-app / machine）
+4. [OpenID Connect（IDトークン、UserInfo、Discovery）](docs/04-oidc.md) — 作るもの: `client.HomeController#me` と `issuer-uri` 設定
+5. [Spring BootでOAuth2クライアント](docs/05-client.md) — 作るもの: `client.SecurityConfig`（`oauth2Login`）と `client.HomeController#callApi`
+6. [リソースサーバーとJWT検証、スコープ／クレームによる認可](docs/06-resource-server.md) — 作るもの: `resource.SecurityConfig`（JWT検証・権限変換）と `resource.NotesController`
+7. [認可サーバー（Spring Authorization Server）を自前で立てる](docs/07-authorization-server.md) — 作るもの: `auth.AuthServerApplication` と `auth.SecurityConfig` 全体（2チェーン＋各Bean）、`AuthServerTest`
+8. [よくある落とし穴とセキュリティチェックリスト](docs/08-pitfalls.md) — 作るもの: なし（既存の各 `SecurityConfig`／コントローラを点検する）
+9. [発展編: FAPI（Financial-grade API）](docs/09-fapi.md) — 作るもの: `auth.SecurityConfig` の PAR 有効化1行と PAR テスト（private_key_jwt / DPoP / mTLS は未実装）
+
+各章は「概念 → 作るもの（クラス一覧と手順） → 動かし方 → テスト → 確認問題」の順に進みます。
+
+## 各章で作るクラス一覧
+
+全モジュールのクラスと、主に扱う章の一覧です（起動クラス3つは各モジュール共通の雛形）。
+
+| 完全修飾名 | モジュール | ファイルパス | 役割 | 章 |
+|---|---|---|---|---|
+| `com.example.tutorial.auth.AuthServerApplication` | auth-server | `auth-server/src/main/java/com/example/tutorial/auth/AuthServerApplication.java` | 認可サーバーの起動クラス | 7 |
+| `com.example.tutorial.auth.SecurityConfig` | auth-server | `auth-server/src/main/java/com/example/tutorial/auth/SecurityConfig.java` | 認可サーバー用（`@Order(1)`）／フォームログイン用（`@Order(2)`）の2チェーン、ユーザー・登録クライアント・署名鍵・issuer・トークンカスタマイザの Bean | 1, 2, 3, 7, 8, 9 |
+| `com.example.tutorial.auth.AuthServerTest` | auth-server（test） | `auth-server/src/test/java/com/example/tutorial/auth/AuthServerTest.java` | Discovery、client_credentials、誤シークレット拒否、PAR の検証 | 2, 3, 4, 7, 9 |
+| `com.example.tutorial.client.ClientApplication` | client-app | `client-app/src/main/java/com/example/tutorial/client/ClientApplication.java` | クライアントの起動クラス | 5 |
+| `com.example.tutorial.client.SecurityConfig` | client-app | `client-app/src/main/java/com/example/tutorial/client/SecurityConfig.java` | `oauth2Login` による OIDC ログイン用チェーン（`/` のみ公開） | 1, 5, 8 |
+| `com.example.tutorial.client.HomeController` | client-app | `client-app/src/main/java/com/example/tutorial/client/HomeController.java` | `/`（公開）、`/me`（IDトークンのクレーム表示）、`/call-api`（アクセストークンで API 呼び出し） | 4, 5, 8 |
+| `com.example.tutorial.client.HomeControllerTest` | client-app（test） | `client-app/src/test/java/com/example/tutorial/client/HomeControllerTest.java` | 公開ページ、未ログイン時のリダイレクト、OIDC ユーザーのクレーム表示 | 1, 4, 5, 8 |
+| `com.example.tutorial.resource.ResourceServerApplication` | resource-server | `resource-server/src/main/java/com/example/tutorial/resource/ResourceServerApplication.java` | リソースサーバーの起動クラス | 6 |
+| `com.example.tutorial.resource.SecurityConfig` | resource-server | `resource-server/src/main/java/com/example/tutorial/resource/SecurityConfig.java` | ステートレスな JWT 検証チェーンと、scope／roles クレーム→権限の変換 | 1, 6, 8 |
+| `com.example.tutorial.resource.NotesController` | resource-server | `resource-server/src/main/java/com/example/tutorial/resource/NotesController.java` | `/api/public`、`/api/notes`（読み取り／書き込み）、`/api/admin/stats`。`@PreAuthorize` でスコープ認可 | 6, 8 |
+| `com.example.tutorial.resource.NotesControllerTest` | resource-server（test） | `resource-server/src/test/java/com/example/tutorial/resource/NotesControllerTest.java` | トークンなし拒否、スコープ／ロールによる可否の検証 | 1, 6, 8 |
 
 ## 前提環境
 
