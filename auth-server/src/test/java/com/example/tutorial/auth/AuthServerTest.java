@@ -8,7 +8,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -17,6 +20,27 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class AuthServerTest {
     @Autowired MockMvc mvc;
+
+    // 第2章: フォームログイン
+    @Test
+    void aliceCanLogin() throws Exception {
+        mvc.perform(formLogin().user("alice").password("password"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(authenticated().withUsername("alice"));
+    }
+
+    @Test
+    void wrongPasswordIsRejected() throws Exception {
+        mvc.perform(formLogin().user("alice").password("wrong"))
+            .andExpect(redirectedUrl("/login?error"))
+            .andExpect(unauthenticated());
+    }
+
+    @Test
+    void loginPostWithoutCsrfTokenIsForbidden() throws Exception {
+        mvc.perform(post("/login").param("username", "alice").param("password", "password"))
+            .andExpect(status().isForbidden());
+    }
 
     @Test
     void discoveryExposesEndpointsIncludingPar() throws Exception {

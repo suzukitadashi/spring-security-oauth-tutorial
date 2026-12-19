@@ -17,7 +17,7 @@
 | 完全修飾名 | モジュール | ファイルパス | 役割 |
 |---|---|---|---|
 | `com.example.tutorial.auth.SecurityConfig` | auth-server | `auth-server/src/main/java/com/example/tutorial/auth/SecurityConfig.java` | `defaultChain`、`users`、`passwordEncoder` の3メソッドを追加する（クラス自体は第1章で作成済み） |
-| `com.example.tutorial.auth.AuthServerTest` | auth-server | `auth-server/src/test/java/com/example/tutorial/auth/AuthServerTest.java` | 資格情報の合否を検証するテスト（後述の注意参照） |
+| `com.example.tutorial.auth.AuthServerTest` | auth-server | `auth-server/src/test/java/com/example/tutorial/auth/AuthServerTest.java` | フォームログインの成功・失敗・CSRF拒否を検証するテスト3件 |
 
 新規クラスは作りません。`pom.xml` / `application.yml` の変更もありません
 （`spring-boot-starter-security-oauth2-authorization-server` が Spring Security 本体を含むため、
@@ -140,19 +140,17 @@ curl -i -b cookies.txt -c cookies.txt \
 
 ## テスト
 
-現行の `AuthServerTest` には、フォームログイン自体のテストはまだありません。
-あるのは `wrongClientSecretIsRejected`（第3章のクライアント認証で、資格情報が違えば
-401で拒否されることの確認）です。書き方は第3章で扱います。
-
-フォームログインをテストするなら、`spring-security-test` の `formLogin()` リクエスト
-ポストプロセッサを使うのが定石です。以下は実コード未収録の追加例です。
+`AuthServerTest` にフォームログインのテスト3件が入っています。
+`spring-security-test` の `formLogin()` を使います。Spring Security 7.2 では
+`formLogin()` は `SecurityMockMvcRequestBuilders` 側にある点に注意してください
+（`SecurityMockMvcRequestPostProcessors` 側ではありません）。
 
 ```java
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.formLogin;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Test
 void aliceCanLogin() throws Exception {

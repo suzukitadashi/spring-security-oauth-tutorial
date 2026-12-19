@@ -60,7 +60,7 @@ Spring Authorization Server は Spring Security 7 から本体に統合され、
 |---|---|---|---|---|
 | `com.example.tutorial.auth.AuthServerApplication` | auth-server | `auth-server/src/main/java/com/example/tutorial/auth/AuthServerApplication.java` | 認可サーバーの起動クラス | 7 |
 | `com.example.tutorial.auth.SecurityConfig` | auth-server | `auth-server/src/main/java/com/example/tutorial/auth/SecurityConfig.java` | 認可サーバー用（`@Order(1)`）／フォームログイン用（`@Order(2)`）の2チェーン、ユーザー・登録クライアント・署名鍵・issuer・トークンカスタマイザの Bean | 1, 2, 3, 7, 8, 9 |
-| `com.example.tutorial.auth.AuthServerTest` | auth-server（test） | `auth-server/src/test/java/com/example/tutorial/auth/AuthServerTest.java` | Discovery、client_credentials、誤シークレット拒否、PAR の検証 | 2, 3, 4, 7, 9 |
+| `com.example.tutorial.auth.AuthServerTest` | auth-server（test） | `auth-server/src/test/java/com/example/tutorial/auth/AuthServerTest.java` | フォームログイン、Discovery、client_credentials、誤シークレット拒否、PAR の検証 | 2, 3, 4, 7, 9 |
 | `com.example.tutorial.client.ClientApplication` | client-app | `client-app/src/main/java/com/example/tutorial/client/ClientApplication.java` | クライアントの起動クラス | 5 |
 | `com.example.tutorial.client.SecurityConfig` | client-app | `client-app/src/main/java/com/example/tutorial/client/SecurityConfig.java` | `oauth2Login` による OIDC ログイン用チェーン（`/` のみ公開） | 1, 5, 8 |
 | `com.example.tutorial.client.HomeController` | client-app | `client-app/src/main/java/com/example/tutorial/client/HomeController.java` | `/`（公開）、`/me`（IDトークンのクレーム表示）、`/call-api`（アクセストークンで API 呼び出し） | 4, 5, 8 |
