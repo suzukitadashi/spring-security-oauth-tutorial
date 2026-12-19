@@ -314,7 +314,7 @@ mvn -pl client-app spring-boot:run
 curl -i http://localhost:8082/api/notes    # 401（Bearerトークンなし）
 curl -i http://localhost:8082/api/public   # 200（permitAll）
 curl -i http://localhost:8081/             # 200（permitAll）
-curl -i http://localhost:8081/me           # 302（ログインへリダイレクト）
+curl -i http://localhost:8081/me           # 302（/oauth2/authorization/tutorial へリダイレクト）
 curl -i http://localhost:9000/             # 302（/login へリダイレクト）
 ```
 
