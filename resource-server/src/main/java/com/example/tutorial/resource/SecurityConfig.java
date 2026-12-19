@@ -4,49 +4,42 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-
-/** 第6章: リソースサーバー。JWTの署名・iss・expを検証し、scope/rolesで認可する。 */
+/**
+ * 【雛形】リソースサーバーのセキュリティ設定。
+ * 完成形（解答例）は solution ブランチの同ファイルを見てください。
+ *
+ * TODO 第6章（docs/06-resource-server.md）: クラスに @EnableMethodSecurity を付け、
+ * NotesController の @PreAuthorize を有効化する。
+ */
 @Configuration
-@EnableMethodSecurity
 public class SecurityConfig {
 
+    /**
+     * TODO 第6章（docs/06-resource-server.md）: JWT検証用フィルタチェーンを実装する。
+     * - セッションは STATELESS
+     * - CSRF無効化（BearerトークンAPIはセッションCookieを使わないため。第8章）
+     * - /api/public は公開、/api/admin/** は ROLE_ADMIN、それ以外は認証必須
+     * - oauth2ResourceServer の jwt に下記 jwtConverter() を設定する
+     */
     @Bean
     SecurityFilterChain chain(HttpSecurity http) throws Exception {
-        http.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .csrf(c -> c.disable()) // BearerトークンAPIはセッションCookieを使わないため無効化（第8章）
-            .authorizeHttpRequests(a -> a
-                .requestMatchers("/api/public").permitAll()
-                .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
-                .anyRequest().authenticated())
-            .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter())));
+        // プレースホルダ: 全許可。実装時は上記TODOの内容に置き換える
+        http.authorizeHttpRequests(a -> a.anyRequest().permitAll());
         return http.build();
     }
 
-    /** scope -> SCOPE_xxx、roles クレーム -> ROLE_xxx として取り込む */
+    /**
+     * TODO 第6章（docs/06-resource-server.md）: JWTから権限への変換を実装する。
+     * JwtGrantedAuthoritiesConverter で scope クレームを SCOPE_xxx に変換し、
+     * さらに roles クレーム（認可サーバーが付与）を権限として追加する。
+     */
     Converter<Jwt, AbstractAuthenticationToken> jwtConverter() {
-        JwtGrantedAuthoritiesConverter scopes = new JwtGrantedAuthoritiesConverter();
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
-            Collection<GrantedAuthority> authorities = new ArrayList<>(scopes.convert(jwt));
-            List<String> roles = jwt.getClaimAsStringList("roles");
-            if (roles != null) {
-                roles.forEach(r -> authorities.add(new SimpleGrantedAuthority(r)));
-            }
-            return authorities;
-        });
-        return converter;
+        // プレースホルダ: デフォルト変換のみ（rolesクレームは取り込まれない）
+        return new JwtAuthenticationConverter();
     }
 }

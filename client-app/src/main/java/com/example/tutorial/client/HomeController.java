@@ -6,35 +6,46 @@ import org.springframework.security.oauth2.client.annotation.RegisteredOAuth2Aut
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.client.RestClient;
 
 import java.util.Map;
 
+/**
+ * 【雛形】クライアントアプリの画面（API）。
+ * 完成形（解答例）は solution ブランチの同ファイルを見てください。
+ */
 @RestController
 public class HomeController {
-    private final RestClient restClient = RestClient.create();
 
+    /**
+     * TODO 第5章（docs/05-client.md）: 未ログインでも見られるトップを返す。
+     * "message" キーで案内文を返す Map を実装する。
+     */
     @GetMapping("/")
     Map<String, String> home() {
-        return Map.of("message", "未ログインでも見られるトップ。/me でログイン、/call-api でAPI呼び出し");
+        // プレースホルダ
+        return Map.of("message", "TODO: 第5章で実装する");
     }
 
-    /** IDトークン由来のユーザー情報（第4章） */
+    /**
+     * TODO 第4章（docs/04-oidc.md）: IDトークン由来のユーザー情報を返す。
+     * @AuthenticationPrincipal OidcUser から subject / name / claims を取り出して Map で返す。
+     */
     @GetMapping("/me")
     Map<String, Object> me(@AuthenticationPrincipal OidcUser user) {
-        return Map.of(
-            "subject", user.getSubject(),
-            "name", String.valueOf(user.getFullName()),
-            "claims", user.getClaims());
+        // プレースホルダ: 未ログイン時は user が null になる点に注意
+        return Map.of("message", "TODO: 第4章で実装する");
     }
 
-    /** アクセストークンをBearerでリソースサーバーへ（第5・6章） */
+    /**
+     * TODO 第5・6章（docs/05-client.md, docs/06-resource-server.md）:
+     * アクセストークンを Bearer ヘッダに付けてリソースサーバー
+     * （http://localhost:8082/api/notes）を呼び、応答をそのまま返す。
+     * @RegisteredOAuth2AuthorizedClient("tutorial") で認可済みクライアントを受け取り、
+     * RestClient で呼び出す。
+     */
     @GetMapping("/call-api")
     String callApi(@RegisteredOAuth2AuthorizedClient("tutorial") OAuth2AuthorizedClient client) {
-        return restClient.get()
-            .uri("http://localhost:8082/api/notes")
-            .headers(h -> h.setBearerAuth(client.getAccessToken().getTokenValue()))
-            .retrieve()
-            .body(String.class);
+        // プレースホルダ
+        return "TODO: 第5・6章で実装する";
     }
 }
